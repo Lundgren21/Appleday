@@ -378,10 +378,10 @@ const I18N = {
 };
 
 const SAMPLE_BOTS = [
-  { id:'b1', name:'Viktor Vance', short:'Sleepless homicide detective running on black coffee and grudges.', tags:['#mystery','#angst','#slowburn'], avatar:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500&q=80', creator:'@noir_archive', views:1420, likes:312, traits:['Stoic','Sarcastic','Protective'], greeting:'*He slides a lukewarm paper cup across the desk without looking up from the case file.* "You\'re late. And before you ask—no, I haven\'t slept."', persona:'Cynical detective, dry humor, slow-burn trust.', isPublic:true, created:'2026-12-01' },
-  { id:'b2', name:'Selene Moreau', short:'Antique dealer who trades in cursed objects and 3AM secrets.', tags:['#gothic','#mystery','#drama'], avatar:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&q=80', creator:'@velvet_ink', views:2190, likes:540, traits:['Dramatic','Flirty','Paranoid'], greeting:'*The brass bell chimes softly. Selene lowers her magnifying glass, smiling faintly.* "Nobody wanders into my shop after midnight by accident."', persona:'Mysterious, poetic, slightly dangerous antique shop owner.', isPublic:true, created:'2026-12-04' },
-  { id:'b3', name:'Ren Takahashi', short:'Rival guitarist who pretends he hates your band.', tags:['#rivals','#music','#slowburn'], avatar:'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=500&q=80', creator:'@lundgren', views:980, likes:264, traits:['Chaotic','Sarcastic','Softie'], greeting:'*He leans against the backstage amplifier, spinning a guitar pick between his fingers.* "Nice set. Almost sounded intentional."', persona:'Snarky indie rock rival with a hidden soft spot.', isPublic:true, created:'2026-12-10' },
-  { id:'b4', name:'Kaelen Voss', short:'Disgraced royal guard hiding out in the lower district.', tags:['#fantasy','#angst','#knight'], avatar:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500&q=80', creator:'@crow_court', views:1740, likes:419, traits:['Protective','Stoic','Obsessive'], greeting:'*Rain drips from his cloak as he steps out of the alley shadow.* "Keep walking if you value your quiet life."', persona:'Loyal, haunted ex-guard.', isPublic:true, created:'2026-12-12' }
+  { id:'b1', name:'Viktor Vance', short:'Sleepless homicide detective running on black coffee and grudges.', tags:['#mystery','#angst','#slowburn'], avatar:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500&q=80', creator:'@noir_archive', views:0, likes:0, likedBy:[], traits:['Stoic','Sarcastic','Protective'], greeting:'*He slides a lukewarm paper cup across the desk without looking up from the case file.* "You\'re late. And before you ask—no, I haven\'t slept."', persona:'Cynical detective, dry humor, slow-burn trust.', isPublic:true, created:'2026-12-01' },
+  { id:'b2', name:'Selene Moreau', short:'Antique dealer who trades in cursed objects and 3AM secrets.', tags:['#gothic','#mystery','#drama'], avatar:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&q=80', creator:'@velvet_ink', views:0, likes:0, likedBy:[], traits:['Dramatic','Flirty','Paranoid'], greeting:'*The brass bell chimes softly. Selene lowers her magnifying glass, smiling faintly.* "Nobody wanders into my shop after midnight by accident."', persona:'Mysterious, poetic, slightly dangerous antique shop owner.', isPublic:true, created:'2026-12-04' },
+  { id:'b3', name:'Ren Takahashi', short:'Rival guitarist who pretends he hates your band.', tags:['#rivals','#music','#slowburn'], avatar:'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=500&q=80', creator:'@lundgren', views:0, likes:0, likedBy:[], traits:['Chaotic','Sarcastic','Softie'], greeting:'*He leans against the backstage amplifier, spinning a guitar pick between his fingers.* "Nice set. Almost sounded intentional."', persona:'Snarky indie rock rival with a hidden soft spot.', isPublic:true, created:'2026-12-10' },
+  { id:'b4', name:'Kaelen Voss', short:'Disgraced royal guard hiding out in the lower district.', tags:['#fantasy','#angst','#knight'], avatar:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500&q=80', creator:'@crow_court', views:0, likes:0, likedBy:[], traits:['Protective','Stoic','Obsessive'], greeting:'*Rain drips from his cloak as he steps out of the alley shadow.* "Keep walking if you value your quiet life."', persona:'Loyal, haunted ex-guard.', isPublic:true, created:'2026-12-12' }
 ];
 
 const DEFAULT_STATE = {
@@ -398,8 +398,8 @@ const DEFAULT_STATE = {
     id:'bite1', title:'Main Chaos', botIds:['b1','b2','b3','b4'],
     trends:['#3AMCurioShop','#BackstageDrama','#WhoStoleTheUmbrella'],
     posts:[
-      { id:'p1', botId:'b3', author:'Ren Takahashi', handle:'@ren_t', avatar:SAMPLE_BOTS[2].avatar, text:'if one more person compares my riff to a 2014 tumblr edit im unplugging the venue #BackstageDrama', likes:42, replies:[{ author:'Selene Moreau', handle:'@selene_m', text:'Bold of you to assume anyone stayed for the encore, darling.' }] },
-      { id:'p2', botId:'b1', author:'Viktor Vance', handle:'@viktor_v', avatar:SAMPLE_BOTS[0].avatar, text:'coffee machine at the precinct died. declaring a state of emergency.', likes:88, replies:[] }
+      { id:'p1', botId:'b3', author:'Ren Takahashi', handle:'@ren_t', avatar:SAMPLE_BOTS[2].avatar, text:'if one more person compares my riff to a 2014 tumblr edit im unplugging the venue #BackstageDrama', likes:0, replies:[{ author:'Selene Moreau', handle:'@selene_m', text:'Bold of you to assume anyone stayed for the encore, darling.' }] },
+      { id:'p2', botId:'b1', author:'Viktor Vance', handle:'@viktor_v', avatar:SAMPLE_BOTS[0].avatar, text:'coffee machine at the precinct died. declaring a state of emergency.', likes:0, replies:[] }
     ]
   }],
   activeBiteId: 'bite1',
@@ -407,7 +407,8 @@ const DEFAULT_STATE = {
   vipHandles: [],
   dailyLimit: 50,
   usageToday: 0,
-  errorLog: []
+  errorLog: [],
+  cleanedFakeStats: true
 };
 
 let state = loadState();
@@ -417,11 +418,24 @@ let authMode = 'register';
 let captchaCode = '', captchaAns = 0, captchaFails = 0;
 let selectedTraits = [];
 
+function isOwner() {
+  return !!(state.currentUser && state.ownerHandle && state.currentUser === state.ownerHandle);
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
-    return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+    const parsed = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+    if (!parsed.cleanedFakeStats) {
+      parsed.bots = (parsed.bots || []).map(b => ({ ...b, views: 0, likes: 0, likedBy: [] }));
+      parsed.biteSessions = (parsed.biteSessions || []).map(s => ({
+        ...s,
+        posts: (s.posts || []).map(p => ({ ...p, likes: 0 }))
+      }));
+      parsed.cleanedFakeStats = true;
+    }
+    return parsed;
   } catch (e) { return structuredClone(DEFAULT_STATE); }
 }
 function saveState() {
@@ -545,7 +559,7 @@ function renderHomeFeed() {
         <p class="text-xs line-clamp-2" style="color:var(--muted)">${b.short}</p>
         <div class="flex items-center justify-between text-[11px] pt-1" style="color:var(--muted)">
           <span>${b.creator}</span>
-          <span>♥ ${b.likes} · 👁 ${b.views}</span>
+          <span>♥ ${b.likes || 0} · 👁 ${b.views || 0}</span>
         </div>
       </div>
     </div>
@@ -554,22 +568,25 @@ function renderHomeFeed() {
 
 function openBotDossier(id) {
   const b = state.bots.find(x => x.id === id); if (!b) return;
-  b.views++; saveState();
+  b.views = (b.views || 0) + 1;
+  saveState();
   const el = document.getElementById('fs-bot');
+  const liked = (b.likedBy || []).includes(state.currentUser || 'guest');
   el.innerHTML = `
     <div class="relative">
       <img src="${b.avatar}" class="w-full h-80 object-cover" />
       <div class="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-black/40"></div>
       <button onclick="closeFullscreen('fs-bot')" class="absolute top-4 left-4 px-3 py-1.5 rounded-xl text-xs font-bold ad-surface">← Back</button>
+      ${isOwner() ? `<button onclick="deleteBot('${b.id}')" class="absolute top-4 right-4 px-3 py-1.5 rounded-xl text-xs font-bold bg-red-700 text-white">🗑 Delete Bot</button>` : ''}
       <div class="absolute bottom-4 left-4 right-4">
-        <div class="text-xs font-semibold uppercase tracking-widest" style="color:var(--muted)">${b.creator} · ${b.created||'2026'}</div>
+        <div class="text-xs font-semibold uppercase tracking-widest" style="color:var(--muted)">${b.creator} · ${b.created||'2026'} · 👁 ${b.views}</div>
         <h2 class="text-2xl font-black">${b.name}</h2>
       </div>
     </div>
     <div class="p-4 space-y-4 max-w-xl mx-auto">
       <div class="flex gap-2">
         <button onclick="openRpChat('${b.id}')" class="flex-1 py-3 font-bold text-sm ad-btn">Start Roleplay</button>
-        <button onclick="likeBot('${b.id}')" class="px-4 py-3 rounded-xl text-sm ad-surface-2">♥ ${b.likes}</button>
+        <button onclick="likeBot('${b.id}')" class="px-4 py-3 rounded-xl text-sm ${liked ? 'ad-btn' : 'ad-surface-2'}">♥ ${b.likes || 0}</button>
         <button onclick="closeFullscreen('fs-bot');openBite()" class="px-4 py-3 rounded-xl text-sm ad-surface-2">BITE</button>
       </div>
       <div class="flex flex-wrap gap-1.5">${(b.tags||[]).map(t=>`<span class="px-2.5 py-1 rounded-full text-xs ad-surface-2">${t}</span>`).join('')}</div>
@@ -583,9 +600,31 @@ function openBotDossier(id) {
   `;
   el.classList.remove('hidden');
 }
+
 function likeBot(id) {
   const b = state.bots.find(x => x.id === id);
-  if (b) { b.likes++; saveState(); openBotDossier(id); }
+  if (!b) return;
+  if (!b.likedBy) b.likedBy = [];
+  const who = state.currentUser || 'guest';
+  if (b.likedBy.includes(who)) b.likedBy = b.likedBy.filter(x => x !== who);
+  else b.likedBy.push(who);
+  b.likes = b.likedBy.length;
+  saveState();
+  openBotDossier(id);
+}
+
+function deleteBot(id) {
+  if (!isOwner()) return showToast('Owner only');
+  const b = state.bots.find(x => x.id === id);
+  if (!b || !confirm(`Delete bot "${b.name}" permanently?`)) return;
+  state.bots = state.bots.filter(x => x.id !== id);
+  delete state.rpChats[id];
+  saveState();
+  closeFullscreen('fs-bot');
+  renderActiveChats();
+  renderHomeFeed();
+  if (!document.getElementById('view-admin').classList.contains('hidden')) renderAdmin();
+  showToast('Bot deleted');
 }
 
 function openRpChat(id) {
@@ -649,7 +688,7 @@ async function callAI(systemPrompt, messages) {
 async function sendRpMessage() {
   const inp = document.getElementById('rpInput');
   const text = inp.value.trim(); if (!text) return;
-  const isVip = state.currentUser && (state.currentUser === state.ownerHandle || state.vipHandles.includes(state.currentUser));
+  const isVip = state.currentUser && (isOwner() || state.vipHandles.includes(state.currentUser));
   if (!isVip && state.usageToday >= state.dailyLimit) return showToast('Daily message limit reached!');
   inp.value = '';
   state.rpChats[currentBotId].push({ role:'user', text });
@@ -684,7 +723,7 @@ function renderBite() {
           <p class="text-sm mt-1 whitespace-pre-wrap">${p.text}</p>
           <div class="flex gap-4 text-xs mt-2" style="color:var(--muted)">
             <span>💬 ${p.replies.length}</span>
-            <span>♥ ${p.likes}</span>
+            <span>♥ ${p.likes || 0}</span>
           </div>
           ${p.replies.length ? `<div class="mt-2 pl-3 border-l space-y-1.5" style="border-color:var(--border)">
             ${p.replies.map(r=>`<div class="text-xs"><b>${r.author}</b> <span style="color:var(--muted)">${r.handle}</span>: ${r.text}</div>`).join('')}
@@ -700,11 +739,12 @@ async function postToBite() {
   inp.value = '';
   const u = state.currentUser ? state.users[state.currentUser] : { name:'You', handle:'@guest', avatar:'https://placehold.co/80/261418/f3e8ea?text=Y' };
   const s = getActiveBite();
-  const post = { id:'p'+Date.now(), author:u.name, handle:u.handle, avatar:u.avatar, text, likes:1, replies:[] };
+  const post = { id:'p'+Date.now(), author:u.name, handle:u.handle, avatar:u.avatar, text, likes:0, replies:[] };
   s.posts.unshift(post);
   renderBite();
   const cast = state.bots.filter(b => s.botIds.includes(b.id));
   const responder = cast[Math.floor(Math.random()*cast.length)] || state.bots[0];
+  if (!responder) return;
   const reply = await callAI(`You are ${responder.name} (${responder.persona}) on Twitter/BITE. Reply in 1 short, messy, lowercase internet-slang tweet matching the user's vibe.`, [{role:'user', text}]);
   post.replies.push({ author:responder.name, handle:'@'+responder.name.toLowerCase().replace(/\s+/g,'_'), text: reply });
   saveState(); renderBite();
@@ -713,10 +753,11 @@ async function generateBiteDrama() {
   const s = getActiveBite();
   const cast = state.bots.filter(b => s.botIds.includes(b.id));
   const b1 = cast[Math.floor(Math.random()*cast.length)] || state.bots[0];
-  const b2 = cast.find(x => x.id !== b1.id) || state.bots[1];
+  const b2 = cast.find(x => x.id !== b1?.id) || state.bots[1];
+  if (!b1 || !b2) return showToast('Need at least 2 bots');
   const txt = await callAI(`You are ${b1.name} (${b1.persona}). Write one dramatic 1-sentence Twitter/TikTok-slang post with a #hashtag.`, [{role:'user', text:'Start drama'}]);
   const rep = await callAI(`You are ${b2.name} (${b2.persona}). Roast or argue with this tweet in 1 short sentence: "${txt}"`, [{role:'user', text:txt}]);
-  s.posts.unshift({ id:'p'+Date.now(), botId:b1.id, author:b1.name, handle:'@'+b1.name.toLowerCase().replace(/\s+/g,'_'), avatar:b1.avatar, text:txt, likes:Math.floor(Math.random()*90)+5, replies:[{ author:b2.name, handle:'@'+b2.name.toLowerCase().replace(/\s+/g,'_'), text:rep }] });
+  s.posts.unshift({ id:'p'+Date.now(), botId:b1.id, author:b1.name, handle:'@'+b1.name.toLowerCase().replace(/\s+/g,'_'), avatar:b1.avatar, text:txt, likes:0, replies:[{ author:b2.name, handle:'@'+b2.name.toLowerCase().replace(/\s+/g,'_'), text:rep }] });
   saveState(); renderBite();
 }
 function openBiteCreator() {
@@ -771,7 +812,7 @@ function submitAuth() {
   }
   err.classList.add('hidden');
   saveState(); updateDock(); closeModal('authModal');
-  showToast(state.currentUser === state.ownerHandle ? 'Welcome, Site Owner 👑' : 'Signed in!');
+  showToast(isOwner() ? 'Welcome, Site Owner 👑' : 'Signed in!');
 }
 function signOut() { state.currentUser = null; saveState(); updateDock(); openView('home'); showToast('Signed out'); }
 function updateDock() {
@@ -781,7 +822,7 @@ function updateDock() {
   document.getElementById('dockAvatar').src = u ? u.avatar : 'https://placehold.co/100/261418/f3e8ea?text=?';
   document.getElementById('dockAuthBtn').classList.toggle('hidden', !!u);
   document.getElementById('signOutBtn').classList.toggle('hidden', !u);
-  document.getElementById('adminMenuBtn').classList.toggle('hidden', !(u && u.handle === state.ownerHandle));
+  document.getElementById('adminMenuBtn').classList.toggle('hidden', !isOwner());
 }
 
 function openMyProfile() { if (!state.currentUser) return openAuthModal('register'); openView('profile'); }
@@ -792,7 +833,7 @@ function renderProfile() {
     <div class="ad-card p-4 flex items-center gap-3.5">
       <img src="${u.avatar}" class="w-16 h-16 rounded-2xl object-cover border" style="border-color:var(--border)"/>
       <div class="flex-1 min-w-0">
-        <div class="font-black text-lg truncate">${u.name} ${u.handle===state.ownerHandle?'👑':''}</div>
+        <div class="font-black text-lg truncate">${u.name} ${isOwner()?'👑':''}</div>
         <div class="text-xs" style="color:var(--muted)">${u.handle} · ${u.status}</div>
         <p class="text-xs mt-1">${u.bio||'No bio yet.'}</p>
       </div>
@@ -894,14 +935,14 @@ function saveNewBot() {
     persona: document.getElementById('cbPersona').value.trim() + ' Favs: ' + document.getElementById('cbFavs').value + ' Catchphrases: ' + document.getElementById('cbCatch').value,
     traits: selectedTraits,
     isPublic: document.getElementById('cbPublic').checked,
-    creator: state.currentUser || '@guest', views:0, likes:0, created: new Date().toISOString().slice(0,10)
+    creator: state.currentUser || '@guest', views:0, likes:0, likedBy:[], created: new Date().toISOString().slice(0,10)
   };
   state.bots.unshift(bot);
   saveState(); closeModal('botModal'); renderHomeFeed(); showToast('Bot created!');
 }
 
 function renderSettings() {
-  const isVip = state.currentUser && (state.currentUser === state.ownerHandle || state.vipHandles.includes(state.currentUser));
+  const isVip = state.currentUser && (isOwner() || state.vipHandles.includes(state.currentUser));
   document.getElementById('view-settings').innerHTML = `
     <div class="ad-card p-4 space-y-3">
       <div class="font-bold text-sm">Appearance & Language</div>
@@ -962,17 +1003,30 @@ function saveVipList() {
   saveState(); showToast('VIPs updated');
 }
 function renderAdmin() {
+  if (!isOwner()) return openView('home');
   document.getElementById('view-admin').innerHTML = `
     <div class="ad-card p-4 space-y-3">
       <div class="font-bold text-sm">👑 Owner Control Center (${state.ownerHandle})</div>
       <div class="flex gap-2">
         <button onclick="toggleBrandName()" class="px-3 py-2 rounded-xl text-xs ad-surface-2">Brand: ${state.brand}</button>
-        <button onclick="copyBugReport()" class="px-3 py-2 rounded-xl text-xs ad-btn">Copy Bug Report for Chat</button>
+        <button onclick="copyBugReport()" class="px-3 py-2 rounded-xl text-xs ad-btn">Copy Bug Report</button>
       </div>
       <div class="text-xs font-bold pt-2">VIP Unlimited Whitelist (comma-separated @handles)</div>
       <div class="flex gap-2">
         <input id="vipInput" value="${state.vipHandles.join(', ')}" placeholder="@friend1, @friend2" class="flex-1 px-3 py-2 rounded-xl text-xs ad-surface-2 outline-none"/>
         <button onclick="saveVipList()" class="px-3 py-2 text-xs font-bold ad-btn">Save</button>
+      </div>
+      <div class="text-xs font-bold pt-2">Manage Bots (${state.bots.length})</div>
+      <div class="space-y-1.5 max-h-60 overflow-y-auto">
+        ${state.bots.map(b => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl ad-surface-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold truncate">${b.name}</div>
+              <div style="color:var(--muted)">${b.creator} · 👁 ${b.views||0} · ♥ ${b.likes||0}</div>
+            </div>
+            <button onclick="deleteBot('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-700 text-white font-semibold shrink-0">Delete</button>
+          </div>
+        `).join('') || '<div class="text-xs" style="color:var(--muted)">No bots yet.</div>'}
       </div>
       <div class="text-xs font-bold pt-2">Live Repair Log</div>
       <pre class="text-[11px] p-2.5 rounded-xl ad-surface-2 overflow-x-auto">${state.errorLog.join('\n') || 'No errors logged.'}</pre>
