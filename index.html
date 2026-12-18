@@ -175,7 +175,6 @@
     <div class="flex items-center gap-2 min-w-0">
       <h1 id="siteBrandName" class="font-extrabold text-lg tracking-tight truncate">Appleday</h1>
       <span id="cloudDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Firebase синхронизирован"></span>
-      <span class="text-[11px] px-2 py-0.5 rounded-full truncate hidden sm:inline" style="background:var(--surface-2);color:var(--muted)" data-i18n="weirdoTag">только не с реальным человеком, чудик</span>
     </div>
     <div class="flex items-center gap-1.5">
       <button onclick="openView('juice')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ad-surface-2 flex items-center gap-1.5">
@@ -193,10 +192,13 @@
 
   <!-- HOME FEED -->
   <main id="homeMain" class="flex-1 overflow-y-auto p-3.5 pb-24 space-y-3.5 transition-all duration-200" style="padding-left:80px">
-    <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl ad-surface">
-      <i data-lucide="search" class="w-4 h-4 shrink-0" style="color:var(--muted)"></i>
-      <input id="searchInput" oninput="renderHomeFeed()" type="text" placeholder="Поиск ботов, авторов, #тегов..." class="w-full bg-transparent text-sm outline-none" />
-      <button id="clearSearchBtn" onclick="document.getElementById('searchInput').value='';renderHomeFeed()" class="hidden text-xs px-1.5" style="color:var(--muted)">✕</button>
+    <div class="space-y-1.5">
+      <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl ad-surface">
+        <i data-lucide="search" class="w-4 h-4 shrink-0" style="color:var(--muted)"></i>
+        <input id="searchInput" oninput="renderHomeFeed()" type="text" placeholder="Поиск ботов, авторов, #тегов..." class="w-full bg-transparent text-sm outline-none" />
+        <button id="clearSearchBtn" onclick="document.getElementById('searchInput').value='';renderHomeFeed()" class="hidden text-xs px-1.5" style="color:var(--muted)">✕</button>
+      </div>
+      <div class="px-2 text-[11px] italic" style="color:var(--muted)" data-i18n="weirdoTag">not with a real person weirdo</div>
     </div>
 
     <div id="hashtagBar" class="flex gap-1.5 overflow-x-auto hide-scroll pb-0.5"></div>
@@ -385,7 +387,7 @@
 <!-- 7. FULLSCREEN HUMAN DM -->
 <section id="view-human-dm" class="hidden fixed inset-0 z-[60] flex flex-col" style="background:var(--bg)">
   <div class="w-full py-1.5 px-3 text-center text-[11px] font-black tracking-wide bg-red-800 text-white uppercase">
-    глаза разуй. это живой человек!
+    eyes open. it's a human being
   </div>
   <header class="px-3.5 py-2.5 border-b flex items-center justify-between gap-2 shrink-0 glass" style="border-color:var(--border)">
     <div class="flex items-center gap-2.5 min-w-0">
@@ -483,8 +485,8 @@ const AESTHETIC_VIBES = [
 ];
 
 const I18N = {
-  ru: { splash:'ожидайте...', captchaTitle:'Проверка на человека', captchaSub:'Защита от рейдов активна', verifyBtn:'Войти на сайт', raidBeg:'только не рейд, умоляю', weirdoTag:'только не с реальным человеком, чудик' },
-  en: { splash:'wait for it...', captchaTitle:'Human Check', captchaSub:'Anti-raid protection active', verifyBtn:'Enter Site', raidBeg:'please not a raid, i beg you', weirdoTag:'not with real person, weirdo' }
+  ru: { splash:'ожидайте...', captchaTitle:'Проверка на человека', captchaSub:'Защита от рейдов активна', verifyBtn:'Войти на сайт', raidBeg:'только не рейд, умоляю', weirdoTag:'not with a real person weirdo' },
+  en: { splash:'wait for it...', captchaTitle:'Human Check', captchaSub:'Anti-raid protection active', verifyBtn:'Enter Site', raidBeg:'please not a raid, i beg you', weirdoTag:'not with a real person weirdo' }
 };
 
 // Local private state (API keys, private RP chats, BITE timelines, UI prefs)
@@ -1453,34 +1455,52 @@ function buildBotSystemPrompt(b, chatMemory) {
 }
 
 async function callAI(systemPrompt, messages) {
-  if (!state.ai.apiKey) return '*[Вставь Gemini или OpenRouter API ключ в Настройках, чтобы бот отвечал]*';
+  const key = (state.ai.apiKey || '').trim();
+  if (!key) return '*[Вставь Gemini или OpenRouter API ключ в Настройках, чтобы бот отвечал]*';
   try {
     if (state.ai.provider === 'gemini') {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.ai.model}:generateContent?key=${state.ai.apiKey}`;
+      const model = (state.ai.model || '').trim().replace(/^models\//, '');
+      if (!model) return '*(Не указана модель Gemini в Настройках)*';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
       const body = {
         systemInstruction: { parts: [{ text: systemPrompt }] },
         contents: messages.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] })),
         generationConfig: { temperature: Number(state.ai.temp) }
       };
       const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
-      const d = await r.json();
-      return d.candidates?.[0]?.content?.parts?.[0]?.text || '*(Пустой ответ от Gemini)*';
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.error) {
+        const msg = d.error?.message || `HTTP ${r.status}`;
+        logErr(`Gemini ${r.status}: ${msg}`);
+        return `*(Ошибка Gemini ${r.status}: ${msg})*`;
+      }
+      const cand = d.candidates?.[0];
+      const text = (cand?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join('\n').trim();
+      if (text) return text;
+      const reason = d.promptFeedback?.blockReason || cand?.finishReason || 'нет текста в ответе';
+      logErr(`Gemini empty: ${reason}`);
+      return `*(Пустой ответ от Gemini: ${reason})*`;
     } else {
       const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method:'POST',
-        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + state.ai.apiKey },
+        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
         body: JSON.stringify({
-          model: state.ai.openRouterModel,
+          model: (state.ai.openRouterModel || '').trim(),
           temperature: Number(state.ai.temp),
           messages: [{ role:'system', content:systemPrompt }, ...messages.map(m => ({ role: m.role==='user'?'user':'assistant', content:m.text }))]
         })
       });
-      const d = await r.json();
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.error) {
+        const msg = d.error?.message || `HTTP ${r.status}`;
+        logErr(`OpenRouter ${r.status}: ${msg}`);
+        return `*(Ошибка OpenRouter ${r.status}: ${msg})*`;
+      }
       return d.choices?.[0]?.message?.content || '*(Пустой ответ от OpenRouter)*';
     }
   } catch (e) {
     logErr('AI error: ' + e.message);
-    return '*(Ошибка API: проверь ключ или соединение)*';
+    return `*(Ошибка сети/API: ${e.message})*`;
   }
 }
 
@@ -1766,6 +1786,10 @@ function renderJuiceView() {
         <i data-lucide="refresh-cw" class="w-4 h-4" style="color:var(--muted)"></i>
       </button>
     </header>
+
+    <div class="w-full py-1.5 px-3 text-center text-[11px] font-black tracking-wide bg-red-800 text-white uppercase shrink-0">
+      eyes open. it's a human being
+    </div>
 
     <div class="flex border-b text-xs shrink-0" style="background:var(--surface);border-color:var(--border)">
       <button onclick="juiceActiveTab='all';renderJuiceView()" class="flex-1 py-3 ${juiceActiveTab==='all'?'tab-underline':'tab-idle'}">Лента</button>
@@ -2314,11 +2338,17 @@ function renderSettingsView() {
             <div class="text-xs font-black uppercase tracking-wider" style="color:var(--muted)">ИИ и ролевая</div>
             <span class="text-[11px]" style="color:var(--muted)">${isVip ? '∞ VIP' : `${state.usageToday} / ${state.dailyLimit}`}</span>
           </div>
-          <select id="setProv" class="w-full px-3 py-2.5 text-sm ad-input">
+          <select id="setProv" onchange="onAiProvChange(this.value)" class="w-full px-3 py-2.5 text-sm ad-input">
             <option value="gemini" ${state.ai.provider==='gemini'?'selected':''}>Google Gemini API</option>
             <option value="openrouter" ${state.ai.provider==='openrouter'?'selected':''}>OpenRouter API</option>
           </select>
           <input id="setKey" type="password" value="${esc(state.ai.apiKey)}" placeholder="Твой API ключ (хранится только у тебя)" class="w-full px-3.5 py-2.5 text-sm ad-input" />
+          <div class="flex gap-2">
+            <input id="setModel" type="text" value="${esc(state.ai.provider==='gemini' ? state.ai.model : state.ai.openRouterModel)}" placeholder="Модель (выбери кнопкой «Проверить»)" class="flex-1 px-3 py-2 text-xs ad-input" />
+            <button type="button" onclick="testAndLoadModels()" class="px-3 py-2 rounded-xl text-xs font-bold ad-surface-2 shrink-0">Проверить</button>
+          </div>
+          <select id="setModelSelect" onchange="if(this.value)document.getElementById('setModel').value=this.value" class="hidden w-full px-3 py-2 text-xs ad-input"></select>
+          <div id="aiTestResult" class="hidden text-[11px] p-2.5 rounded-xl ad-surface-2 break-words"></div>
           <textarea id="setPersona" rows="2" placeholder="Твоя персона для ролевых..." class="w-full px-3.5 py-2 text-xs ad-input resize-none">${esc(state.ai.persona)}</textarea>
           <textarea id="setMemory" rows="2" placeholder="Общая память (факты о тебе)..." class="w-full px-3.5 py-2 text-xs ad-input resize-none">${esc(state.ai.memory)}</textarea>
           <textarea id="setStyle" rows="3" placeholder="Стиль и правила ответов ботов..." class="w-full px-3.5 py-2 text-xs ad-input resize-none">${esc(state.ai.style)}</textarea>
@@ -2333,9 +2363,60 @@ function renderSettingsView() {
   lucide.createIcons();
 }
 
+function onAiProvChange(p) {
+  document.getElementById('setModel').value = p === 'gemini' ? state.ai.model : state.ai.openRouterModel;
+  document.getElementById('setModelSelect').classList.add('hidden');
+  document.getElementById('aiTestResult').classList.add('hidden');
+}
+
+async function testAndLoadModels() {
+  const prov = document.getElementById('setProv').value;
+  const key = document.getElementById('setKey').value.trim();
+  const out = document.getElementById('aiTestResult');
+  const sel = document.getElementById('setModelSelect');
+  out.classList.remove('hidden');
+  sel.classList.add('hidden');
+  if (!key) { out.textContent = 'Сначала вставь API ключ.'; return; }
+  out.textContent = 'Проверяю ключ и модели...';
+  try {
+    if (prov === 'gemini') {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.error) {
+        out.textContent = `Ошибка Gemini (${r.status}): ${d.error?.message || 'проверь ключ/VPN'}`;
+        return;
+      }
+      const list = (d.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace(/^models\//, ''))
+        .sort((a, b) => (b.includes('flash') - a.includes('flash')) || a.localeCompare(b));
+      if (!list.length) { out.textContent = 'Ключ принят, но список моделей пуст.'; return; }
+      sel.innerHTML = `<option value="">Выбери доступную модель (${list.length})...</option>` +
+        list.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      sel.classList.remove('hidden');
+      out.textContent = 'Ключ рабочий! Выбери модель в списке выше и нажми «Сохранить настройки ИИ».';
+    } else {
+      const r = await fetch('https://openrouter.ai/api/v1/auth/key', {
+        headers: { 'Authorization': 'Bearer ' + key }
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.error) {
+        out.textContent = `Ошибка OpenRouter (${r.status}): ${d.error?.message || 'проверь ключ'}`;
+        return;
+      }
+      out.textContent = 'Ключ OpenRouter рабочий! Укажи модель и сохрани.';
+    }
+  } catch (e) {
+    out.textContent = `Ошибка сети: ${e.message}`;
+  }
+}
+
 function saveAiSettings() {
   state.ai.provider = document.getElementById('setProv').value;
   state.ai.apiKey = document.getElementById('setKey').value.trim();
+  const modelVal = document.getElementById('setModel').value.trim().replace(/^models\//, '');
+  if (state.ai.provider === 'gemini') state.ai.model = modelVal;
+  else state.ai.openRouterModel = modelVal;
   state.ai.persona = document.getElementById('setPersona').value.trim();
   state.ai.memory = document.getElementById('setMemory').value.trim();
   state.ai.style = document.getElementById('setStyle').value.trim();
