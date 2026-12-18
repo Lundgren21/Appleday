@@ -506,7 +506,7 @@ const DEFAULT_LOCAL = {
   ai: {
     provider: 'gemini',
     apiKey: '',
-    model: 'gemini-2.0-flash',
+    model: 'gemini-3.8-flash',
     openRouterModel: 'deepseek/deepseek-chat',
     temp: 0.85,
     persona: '',
@@ -1462,13 +1462,54 @@ async function callAI(systemPrompt, messages) {
       const model = (state.ai.model || '').trim().replace(/^models\//, '');
       if (!model) return '*(Не указана модель Gemini в Настройках)*';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-      const body = {
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: messages.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] })),
-        generationConfig: { temperature: Number(state.ai.temp) }
+
+      const makeContents = (inlineSystem) => {
+        const mapped = messages.map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+        if (inlineSystem && systemPrompt) {
+          if (mapped.length && mapped[0].role === 'user') {
+            mapped[0] = {
+              role: 'user',
+              parts: [{ text: `[Инструкции роли]\n${systemPrompt}\n\n[Сообщение]\n${mapped[0].parts[0].text}` }]
+            };
+          } else {
+            mapped.unshift({
+              role: 'user',
+              parts: [{ text: `[Инструкции роли]\n${systemPrompt}\n\nПродолжи в роли.` }]
+            });
+          }
+        }
+        if (mapped.length && mapped[0].role === 'model') {
+          mapped.unshift({ role: 'user', parts: [{ text: '(начало сцены)' }] });
+        }
+        return mapped;
       };
-      const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
-      const d = await r.json().catch(() => ({}));
+
+      const sendGemini = async (useSystemField) => {
+        const body = {
+          contents: makeContents(!useSystemField),
+          generationConfig: { temperature: Number(state.ai.temp) }
+        };
+        if (useSystemField && systemPrompt) {
+          body.systemInstruction = { parts: [{ text: systemPrompt }] };
+        }
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const d = await r.json().catch(() => ({}));
+        return { r, d };
+      };
+
+      let useSys = !model.toLowerCase().includes('gemma');
+      let { r, d } = await sendGemini(useSys);
+      if (useSys && !r.ok && /developer instruction|system.?instruction/i.test(d.error?.message || '')) {
+        ({ r, d } = await sendGemini(false));
+      }
+
       if (!r.ok || d.error) {
         const msg = d.error?.message || `HTTP ${r.status}`;
         logErr(`Gemini ${r.status}: ${msg}`);
@@ -1656,6 +1697,12 @@ function deleteBiteSession(id) {
   if (state.activeBiteId === id) state.activeBiteId = state.biteSessions[0].id;
   saveLocal(); renderBiteHub(); renderBite();
 }
+function deleteBitePost(i) {
+  const s = getActiveBite();
+  s.posts.splice(i, 1);
+  saveLocal();
+  renderBite();
+}
 
 function renderBite() {
   const s = getActiveBite();
@@ -1681,7 +1728,10 @@ function renderBite() {
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2">
             <div class="text-sm font-bold truncate">${esc(p.author)} <span class="font-normal text-xs" style="color:var(--muted)">${esc(p.handle)}</span></div>
-            ${p.botId ? `<button onclick="openRpChat('${esc(p.botId)}')" class="text-[11px] px-2 py-0.5 rounded-lg ad-surface-2 shrink-0">В чат →</button>` : ''}
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${p.botId ? `<button onclick="openRpChat('${esc(p.botId)}')" class="text-[11px] px-2 py-0.5 rounded-lg ad-surface-2">В чат →</button>` : ''}
+              <button onclick="deleteBitePost(${i})" class="text-xs px-1.5 py-0.5 rounded-lg opacity-50 hover:opacity-100" style="color:var(--muted)" title="Удалить">✕</button>
+            </div>
           </div>
           <p class="text-sm mt-1 whitespace-pre-wrap leading-snug">${esc(p.text)}</p>
           <div class="flex items-center gap-5 text-xs mt-2.5" style="color:var(--muted)">
@@ -2389,7 +2439,10 @@ async function testAndLoadModels() {
       const list = (d.models || [])
         .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
         .map(m => m.name.replace(/^models\//, ''))
-        .sort((a, b) => (b.includes('flash') - a.includes('flash')) || a.localeCompare(b));
+        .sort((a, b) => {
+          const score = x => (x.startsWith('gemini-') ? 4 : 0) + (x.includes('flash') ? 2 : 0) + (!/tts|image|audio|embedding/i.test(x) ? 1 : 0);
+          return score(b) - score(a) || a.localeCompare(b);
+        });
       if (!list.length) { out.textContent = 'Ключ принят, но список моделей пуст.'; return; }
       sel.innerHTML = `<option value="">Выбери доступную модель (${list.length})...</option>` +
         list.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
